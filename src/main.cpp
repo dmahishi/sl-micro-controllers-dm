@@ -26,7 +26,7 @@ Communication axmc_communication(Serial);  // NOLINT(*-interfaces-global-init)
 
 #include "valve_module.h"
 #include "lick_module.h"
-#include "servo_module.h"
+#include "stepper_module.h"
 // #include "analog_module.h"
 // #include "sine_module.h"
 
@@ -39,8 +39,11 @@ ValveModule<9,  true> right_valve(1, 2, axmc_communication);
 LickModule<22> left_lick_sensor(2, 1, axmc_communication);
 LickModule<23>  right_lick_sensor(2, 2, axmc_communication);
 
-// Moves the lick spout in and out. Pin 2 carries the servo signal; power the servo from a separate 5-6 V supply.
-ServoModule<2> spout_servo(5, 1, axmc_communication);
+// Moves the lick spout in and out with a stepper motor on a STEP/DIR driver (A4988, DRV8825, TMC2208/2209).
+// Pin 2: STEP, pin 3: DIR, pin 4: EN (active-low), pin 5: home limit switch to GND (normally-open contact; set the last
+// template argument to true when wiring the switch's normally-closed contact). Power the motor through the driver's
+// VMOT input from a separate supply that shares ground with the Teensy.
+StepperModule<2, 3, 4, 5, false> spout_stepper(6, 1, axmc_communication);
 
 // AnalogModule<14> analog_signal(3, 1, axmc_communication);
 
@@ -50,7 +53,7 @@ Module* modules[] = {
     &left_valve,
     // &right_valve,
     &left_lick_sensor,
-    &spout_servo
+    &spout_stepper
     // &right_lick_sensor,
     // &analog_signal,
     // &sine_wave_test
