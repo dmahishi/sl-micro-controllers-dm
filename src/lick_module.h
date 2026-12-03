@@ -92,8 +92,9 @@ class LickModule final : public Module
         /// Sets up module hardware parameters.
         bool SetupModule() override
         {
-            // Sets pin to Input mode.
-            pinModeFast(kPin, INPUT_PULLDOWN);
+            // Sets pin to Input mode without the internal ~100 kOhm pull-down. Requires an external 470 kOhm resistor
+            // from the pin to GND; without it, the pin floats and reports false licks.
+            pinModeFast(kPin, INPUT);
 
             // Resets the custom_parameters structure fields to their default values. Assumes 12-bit ADC resolution.
             _custom_parameters.signal_threshold  = 200;  // Ideally should be just high enough to filter out noise
